@@ -137,13 +137,14 @@ namespace AvatarChecks
             Finish("Cancelled");
         }
 
-        /// <summary>更新イベントを解除し、終了状態を保存します。</summary>
+        /// <summary>更新イベントを解除し、終了状態とレポートを保存します。</summary>
         /// <param name="status">完了、中断またはキャンセルを表す文字列。</param>
         static void Finish(string status)
         {
             EditorApplication.update -= Step;
             jobs = null;
             File.AppendAllText(folder + "/status.txt", $"{status}, failures: {failures}\n");
+            Gallery.Write(folder);
             Debug.Log($"Avatar Checks: {folder}, {failures} failed");
         }
 
