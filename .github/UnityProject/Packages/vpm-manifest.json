@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "com.vrchat.avatars": {
+      "version": "3.10.7"
+    },
+    "nadena.dev.ndmf": {
+      "version": "1.15.4"
+    }
+  },
+  "locked": {
+    "nadena.dev.ndmf": {
+      "version": "1.15.4",
+      "dependencies": {}
+    },
+    "com.vrchat.avatars": {
+      "version": "3.10.7",
+      "dependencies": {
+        "com.vrchat.base": "3.10.7"
+      }
+    },
+    "com.vrchat.base": {
+      "version": "3.10.7",
+      "dependencies": {}
+    }
+  }
+}
