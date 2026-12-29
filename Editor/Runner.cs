@@ -35,11 +35,15 @@ namespace AvatarChecks
         /// <summary>検査する倍率の一覧です。</summary>
         public float[] scales = { 1f };
 
+        /// <summary>素体と衣装のマテリアル名に照合する正規表現です。</summary>
+        public string skin,
+            clothes;
+
         /// <summary>頭部装飾の追従条件です。</summary>
         public Rule[] headAttachments = Array.Empty<Rule>();
     }
 
-    /// <summary>Edit Mode で Prefab の複製をビルドし、倍率ごとに姿勢を検査します。</summary>
+    /// <summary>Edit Mode で Prefab の複製をビルドし、倍率ごとに姿勢と衣装を検査します。</summary>
     public static class Runner
     {
         internal const string Settings = "ProjectSettings/jp.ecto0310.avatar-checks.json";
@@ -112,6 +116,10 @@ namespace AvatarChecks
                 throw new ArgumentException("Provide prefabs and positive scales below 100.");
             folder = "Logs/AvatarChecks/" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
             Directory.CreateDirectory(folder);
+            File.WriteAllText(
+                folder + "/report.tsv",
+                "Prefab\tScale\tPose\tBody triangles intersecting clothing\n"
+            );
             failures = 0;
             jobs = new Queue<Action>();
             foreach (var path in inputs)
@@ -172,6 +180,8 @@ namespace AvatarChecks
                 if (!(height > 0))
                     throw new Exception("Invalid height");
                 var camera = CameraFor(scene, height);
+                var skin = new Regex(config.skin ?? "(?!)");
+                var clothes = new Regex(config.clothes ?? "(?!)");
                 string prefix =
                     folder
                     + "/"
@@ -185,7 +195,8 @@ namespace AvatarChecks
                 foreach (var pose in Poses)
                 {
                     ApplyPose(root, pose, leg, rest);
-                    BakePose(snapshots);
+                    int hits = ScanPose(snapshots, height, skin, clothes);
+                    File.AppendAllText(folder + "/report.tsv", $"{label}\t{pose}\t{hits}\n");
                     Capture(camera, prefix + "-" + pose + ".png");
                 }
                 File.AppendAllText(folder + "/status.txt", label + "\tOK\n");
@@ -239,7 +250,7 @@ namespace AvatarChecks
             return animator;
         }
 
-        /// <summary>前フレームの描画を避けるため、撮影用のメッシュを用意します。</summary>
+        /// <summary>前フレームの描画を避けるため、交差検査と撮影で共有するメッシュを用意します。</summary>
         /// <param name="root">ビルド済みの検査用アバター。</param>
         /// <param name="scene">検査用プレビューシーン。</param>
         /// <param name="snapshots">生成したメッシュの格納先。呼び出し元が破棄します。</param>
@@ -296,17 +307,29 @@ namespace AvatarChecks
                 throw new Exception("No leg movement: " + pose);
         }
 
-        /// <summary>現在の姿勢を撮影用メッシュに焼き込みます。</summary>
+        /// <summary>現在の姿勢をメッシュに焼き込み、素体と衣装の交差を調べます。</summary>
         /// <param name="snapshots">レンダラーと撮影用メッシュの対応。</param>
-        static void BakePose(Dictionary<SkinnedMeshRenderer, Mesh> snapshots)
+        /// <param name="height">アバターの推定身長。</param>
+        /// <param name="skin">素体のマテリアル名の条件。</param>
+        /// <param name="clothes">衣装のマテリアル名の条件。</param>
+        /// <returns>交差した素体の三角形数。対象がなければ -1。</returns>
+        static int ScanPose(
+            Dictionary<SkinnedMeshRenderer, Mesh> snapshots,
+            float height,
+            Regex skin,
+            Regex clothes
+        )
         {
+            var scan = new Intersections(height);
             foreach (var pair in snapshots)
             {
                 var renderer = pair.Key;
                 var mesh = pair.Value;
                 renderer.BakeMesh(mesh, true);
                 mesh.RecalculateBounds();
+                scan.Add(mesh, renderer.transform, renderer.sharedMaterials, skin, clothes);
             }
+            return scan.Count();
         }
 
         /// <summary>頭部装飾の数、親子関係、頭の回転に対する相対位置を検証します。</summary>
