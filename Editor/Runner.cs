@@ -25,7 +25,7 @@ namespace AvatarChecks
         public int count;
     }
 
-    /// <summary>Edit Mode のプロジェクト設定です。</summary>
+    /// <summary>Edit Mode と Play Mode が共有するプロジェクト設定です。</summary>
     [Serializable]
     internal class Config
     {
@@ -58,6 +58,9 @@ namespace AvatarChecks
             "crouch_still",
             "sit",
         };
+
+        /// <summary>Edit Mode の検査キューが有効な間は true です。</summary>
+        internal static bool Busy => jobs != null;
         static Queue<Action> jobs;
         static string folder;
         static int failures;
