@@ -1,0 +1,9 @@
+{
+  "name": "AvatarChecks.Editor",
+  "references": [
+    "nadena.dev.ndmf"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
