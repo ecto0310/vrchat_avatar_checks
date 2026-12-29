@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "csharpier": {
+      "version": "1.4.3",
+      "commands": ["csharpier"]
+    },
+    "vrchat.vpm.cli": {
+      "version": "0.1.28",
+      "commands": ["vpm"]
+    }
+  }
+}
