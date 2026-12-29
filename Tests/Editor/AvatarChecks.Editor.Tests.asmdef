@@ -1,0 +1,6 @@
+{
+  "name": "AvatarChecks.Editor.Tests",
+  "references": ["AvatarChecks.Editor"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
