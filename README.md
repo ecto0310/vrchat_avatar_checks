@@ -70,3 +70,19 @@ Logs/AvatarChecks/日時/ に index.html、画像、status.txt、report.tsv を�
 - 静止時と歩行・走行・しゃがみ・着座の各クリップの20%時点を撮影します。倍率ごとに画角を合わせます。
 - TSV の数値は描画中の SkinnedMeshRenderer で衣装と交差した素体の三角形数です。対象がない場合は -1 です。意図的な重なりも数え、同一平面の接触や完全な包含は検出できません。合否には使いません。
 - PhysBone、実行中の倍率変更、表情メニュー、VRChat クライアントでの挙動は別途確認してください。
+
+## リリース手順
+
+GitHub Actions の **Publish VPM package** で **Run workflow** を開き、`main` と公開する版を選択して実行します。ブランチやタグの push では公開されません。
+
+- `prerelease` は次のパッチ版のベータを公開します。例として `0.1.0` → `0.1.1-beta.1` → `0.1.1-beta.2` と進みます。
+- `stable (patch)` はパッチ番号を上げます。ベータ版の場合は同じ番号で正式版にします（`0.1.1-beta.2` → `0.1.1`）。
+- `stable (minor)` と `stable (major)` は選んだ桁を上げ、下位の桁をゼロにします。
+
+初期値は `0.0.0` です。初回に `stable (minor)` を選ぶと `0.1.0` で公開されます。ワークフローが `package.json` を更新し、`v` 付きのタグを自動作成します。タイトルはタグ名で、説明は自動生成されます。
+
+正式版と `-beta.N` の両方を公開時に VPM に登録します。ベータ版は GitHub の Pre-release として扱い、Latest には指定しません。再登録は VPM 側の Update VPM listing から行います。
+
+配布用 ZIP は `jp.ecto0310.avatar-checks-v<version>.zip` です。[VPM 配布設定](https://github.com/ecto0310/vpm.ecto0310.jp)の更新には、配布リポジトリの Contents に読み書きできる Actions シークレット `VPM_GITHUB_PAT` が必要です。
+
+公開に失敗した場合は、元の実行の **Re-run failed jobs** を選んでください。タグが作成済みなら元のコミットと内容を照合して ZIP を復元し、未公開のリリースを再開します。公開済みの ZIP は上書きしません。
