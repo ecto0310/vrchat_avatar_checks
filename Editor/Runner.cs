@@ -35,6 +35,9 @@ namespace AvatarChecks
         /// <summary>検査する倍率の一覧です。</summary>
         public float[] scales = { 1f };
 
+        /// <summary>Play Mode で表示中の衣装の Cloth と参照先のコライダーを有効にします。</summary>
+        public bool enableCloth;
+
         /// <summary>素体と衣装のマテリアル名に照合する正規表現です。</summary>
         public string skin,
             clothes;

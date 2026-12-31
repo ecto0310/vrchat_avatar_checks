@@ -278,6 +278,43 @@ namespace AvatarChecks
             return animator;
         }
 
+        /// <summary>検査用の複製内で表示中の Cloth と、その衝突判定に使う部品を有効にします。</summary>
+        internal static (int cloths, int colliders) EnableCloth(GameObject root)
+        {
+            var colliders = new HashSet<Collider>();
+            int count = 0;
+            void Enable(Collider collider)
+            {
+                if (
+                    !collider
+                    || !collider.transform.IsChildOf(root.transform)
+                    || !collider.gameObject.activeInHierarchy
+                    || !colliders.Add(collider)
+                )
+                    return;
+                collider.enabled = true;
+            }
+
+            foreach (var cloth in root.GetComponentsInChildren<Cloth>())
+            {
+                if (
+                    !cloth.TryGetComponent<SkinnedMeshRenderer>(out var renderer)
+                    || !renderer.enabled
+                )
+                    continue;
+                foreach (var capsule in cloth.capsuleColliders)
+                    Enable(capsule);
+                foreach (var pair in cloth.sphereColliders)
+                {
+                    Enable(pair.first);
+                    Enable(pair.second);
+                }
+                cloth.enabled = true;
+                count++;
+            }
+            return (count, colliders.Count);
+        }
+
         /// <summary>静止時を基準に各姿勢を評価し、中断時も再生グラフとカメラを破棄します。</summary>
         /// <param name="config">プロジェクトの検査設定。</param>
         /// <param name="root">検査用にビルドしたアバター。</param>
@@ -298,6 +335,14 @@ namespace AvatarChecks
             try
             {
                 var animator = PrepareAnimator(root, config);
+                if (config.enableCloth)
+                {
+                    var (cloths, colliders) = EnableCloth(root);
+                    File.AppendAllText(
+                        folder + "/status.txt",
+                        $"Cloth\t{label}\tCloth {cloths} / Collider {colliders}\n"
+                    );
+                }
                 var mixer = AnimationMixerPlayable.Create(graph, Runner.Poses.Length);
                 AnimationPlayableOutput.Create(graph, "Pose", animator).SetSourcePlayable(mixer);
                 int slot = 0;

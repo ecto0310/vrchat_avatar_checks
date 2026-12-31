@@ -124,7 +124,12 @@ PhysBoneの揺れや衝突は反映されません。数値は目視確認の目
             html.Append(
                 $"<section data-scale='{scale}'{hide}><h2>{WebUtility.HtmlEncode(name)}　<small>×{scale}</small></h2>"
             );
-            html.Append($"<b style='color:{color}'>{WebUtility.HtmlEncode(result)}</b><div>");
+            html.Append($"<b style='color:{color}'>{WebUtility.HtmlEncode(result)}</b>");
+            var clothKey = "Cloth\t" + key;
+            var cloth = status.FirstOrDefault(s => s.StartsWith(clothKey));
+            if (play && cloth != null)
+                html.Append("　" + WebUtility.HtmlEncode(cloth.Substring(clothKey.Length)));
+            html.Append("<div>");
             foreach (var row in group)
                 AppendPose(html, name, id, row, play);
             html.Append("</div></section>");
