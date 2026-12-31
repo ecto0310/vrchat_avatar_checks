@@ -35,6 +35,10 @@ Unity の Tools → Avatar Checks から実行します。
 
 検査用の PlayableGraph で歩行、走行、しゃがみ、着座の順に姿勢を切り替えます。0.4秒かけてクリップの20%地点まで遷移し、最低0.75秒かつ12フレーム待ってから撮影します。動作中の揺れ方やフレームレートによって値は変動します。
 
+`enableCloth` を `true` にすると、Play Mode で倍率を切り替えるたびに Animator の初期化後、検査用の複製で Cloth を有効にします。アクティブなオブジェクト上で SkinnedMeshRenderer が有効なものが対象です。Cloth が参照する複製内の SphereCollider と CapsuleCollider も有効にし、対象数をレポートと status.txt に記録します。非アクティブなオブジェクトはそのままです。
+
+この設定は FX で物理演算を有効にする衣装を想定しています。FX の切り替え自体は再現しません。省略時または `false` のときは、Cloth とコライダーの設定を変更しません。Edit Mode には影響しません。
+
 Play Mode の TSV には、静止時から推定身長の2%を超えて移動した衣装頂点の割合を記録します。判定は次のとおりです。
 
 - 静止以外で左太ももが回転しない、衣装頂点が見つからない、または移動した衣装頂点が10%未満の場合は失敗です。
@@ -52,6 +56,7 @@ Play Mode の TSV には、静止時から推定身長の2%を超えて移動し
 {
   "inputs": ["Assets/Avatars/Example.prefab"],
   "scales": [1, 0.8, 1.2],
+  "enableCloth": true,
   "skin": "^Body",
   "clothes": "^(Dress|Shirt)",
   "headAttachments": [
